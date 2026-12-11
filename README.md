@@ -2,6 +2,20 @@
 
 **Large-Scale Synthetic Supervision and Failure-Guided Reinforcement Learning**
 
+<p align="center">
+  <a href="https://huggingface.co/collections/Hanlard/protscribe-9b-protein-design">
+    <img src="assets/hf_logo.png" alt="Hugging Face" height="18"><b>&nbsp;ProtScribe-9B</b></a>
+  &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
+  <a href="https://swanlab.cn/@Hanlard_ZH_PCL/ProtScribe-2Stage-RL-Public/v1/392wng/runs">
+    <img src="assets/swanlab_logo.png" alt="SwanLab" height="18"><b>&nbsp;RL training curves</b></a>
+  &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
+  <a href="https://github.com/HanlardResearch/ProtScribe-protein-design">
+    <img src="assets/github_logo.png" alt="GitHub" height="18"><b>&nbsp;ProtScribe project</b></a>
+  &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
+  <a href="https://www.biorxiv.org/content/10.64898/2026.12.01.770703v5">
+    <img src="assets/biorxiv_logo.png" alt="bioRxiv" height="18"><b>&nbsp;bioRxiv 2026.12.01.770703</b></a>
+</p>
+
 ProtScribe is a 9B-parameter language model that turns a natural-language description of a desired
 function into a protein sequence. It is trained on a coverage-driven synthetic corpus and refined by a
 verifier-gated, defect-directed curriculum: the failures of one checkpoint become the training tasks of
@@ -198,6 +212,7 @@ figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
 
 ## Links
 
+- **Preprint** — [bioRxiv 2026.12.01.770703 (v5)](https://www.biorxiv.org/content/10.64898/2026.12.01.770703v5), CC-BY 4.0
 - **Model weights and data cards** — [Hugging Face collection](https://huggingface.co/collections/Hanlard/protscribe-9b-protein-design)
   - route 1: `ProtScribe-CPT` · `ProtScribe-SFT` · `ProtScribe-RL-Stage1` · `ProtScribe-RL-Stage2` (plus `ProtScribe-CoT`)
   - route 2 (Structure of Thought): `ProtScribe-SoT-CPT` · `ProtScribe-SoT-SFT` · `ProtScribe-SoT-RL`
@@ -211,6 +226,7 @@ figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
 |---|---|
 | `README.md` | this file |
 | `report/` | the technical report (PDF) and its LaTeX sources |
+| `assets/` | link logos used in the header (Hugging Face, SwanLab, GitHub, bioRxiv) |
 | `figures/` | release figures (PNG: milestone ladder, structure-function plane, reward trajectory, two-route diagram) and the script that regenerates the diagram |
 | `configs/` | training and evaluation configurations reported in the paper |
 | `eval/` | evaluation entry points for the ProteinArena design track |
