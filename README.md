@@ -39,6 +39,18 @@ retrieval-conditioned RL and **29.18** after compositional RL. Among the thirtee
 Novelty-Hard, ProtScribe-SoT is the only one that holds both pLDDT and InterPro recovery above 70.
 
 † SoT is decoded at temperature 0.2 rather than the 0.6 used for the text-only rows.
+## The design space
+
+Every configuration in the table is one point on the structure-function plane, and the three ProtScribe
+rows sit in the high-pLDDT, high-recovery corner:
+
+![Mean ESMFold pLDDT against InterPro recovery](figures/fig5_pareto.png)
+
+<sub>Mean ESMFold pLDDT against InterPro recovery for the 23 configurations of the main table. Marker area
+scales with the reported valid-sequence rate; dashed guides mark pLDDT = 65 and InterPro recovery = 60%, and
+the shaded band covers pLDDT >= 65. ProtScribe+Filter has the highest reported recovery (78.11%) and Pinal
+the highest reported pLDDT (80.33). Reproduced from the report, Fig. 5.</sub>
+
 
 ## Two training routes
 
@@ -143,6 +155,29 @@ Route 2 keeps the Qwen3.5 vocabulary of 248,044 tokens and adds **8,192 DPLM2 st
 (`<dplm2_0000>`…`<dplm2_8191>`), so the model writes a structural plan before the sequence:
 `<protein_structure>(c_t, a_t)…</protein_structure>` then `<protein>a_1…a_L</protein>`. The codes are
 sampled by the model at inference, not supplied by the tokenizer.
+## Training trajectory
+
+The reward ladder that the two RL stages climb, from the base model to the end of stage 2:
+
+![ProTrek validation reward from the base model through the second RL stage](figures/fig1_milestone.png)
+
+<sub>ProTrek-based validation reward (x100) from the base model through the second RL stage. The three
+continued-pretraining checkpoints improve by 3.23, 7.01 and 2.65 points; supervised fine-tuning on the
+highest-scoring of ten candidates lowers the score by 1.09; the two RL stages add 8.82 and 5.44 points and end
+at 29.18. Dashed lines mark the Laboratory Data (28.44) and Claude Opus 5 (25.24) references. Training budgets
+differ across successive checkpoints. Reproduced from the report, Fig. 1.</sub>
+
+The same trajectory per checkpoint, with the increments decomposed:
+
+![Validation reward along one training trajectory](figures/fig7_reward.png)
+
+<sub>Validation reward along one training trajectory (x100). Thin lines are per-checkpoint values, the thick
+line a 5-point mean; the dashed line is the run initialised from continued pretraining and the dash-dotted
+line the Stage2-DataV2 run, both for context. The right panel decomposes the increments:
+14.92 -> +8.82 -> +5.44 -> 29.18, against the Laboratory Data (28.44) and Claude Opus 5 (25.24) references.
+The stage-2 increment coincides with a change of prompt distribution and with additional optimisation; the
+figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
+
 
 ## Links
 
@@ -159,7 +194,7 @@ sampled by the model at inference, not supplied by the tokenizer.
 |---|---|
 | `README.md` | this file |
 | `report/` | the technical report (PDF) and its LaTeX sources |
-| `figures/` | figure sources and the scripts that regenerate them |
+| `figures/` | release figures (PNG: milestone ladder, structure-function plane, reward trajectory, two-route diagram) and the script that regenerates the diagram |
 | `configs/` | training and evaluation configurations reported in the paper |
 | `eval/` | evaluation entry points for the ProteinArena design track |
 
