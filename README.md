@@ -45,6 +45,13 @@ Novelty-Hard, ProtScribe-SoT is the only one that holds both pLDDT and InterPro 
 ProtScribe is trained along two routes that share the same 92.71M TrEMBL representatives. They differ in one
 thing only: whether the rendered corpus carries DPLM2 structure codes.
 
+![Two ProtScribe training routes](figures/protscribe_two_routes_flow.png)
+
+<sub>Regenerate with `python figures/make_two_routes_flow.py`; an ASCII version of the same diagram is folded below.</sub>
+
+<details>
+<summary>ASCII version (text-only clients)</summary>
+
 ```text
   ┌──────────────────────────────────────────────────────────────────────┐
   │source: TrEMBL 149M → QC → 141M → MMseqs2 (90% id / 90% cov)          │
@@ -117,6 +124,8 @@ ROUTE 2 · + structure (wiki rendering + DPLM2 codes) — 3 checkpoints
 legend: ★ = released on the Hub · T = decoding temperature · 74k/161k are prompts (samples),
         corresponding to optimiser steps 1,450 / 3,300
 ```
+
+</details>
 
 | Route | Stage | Checkpoint | Hub |
 |---|---|---|---|
