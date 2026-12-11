@@ -26,19 +26,36 @@ of its reasoning before emitting the sequence.
 
 ## Headline results
 
-On the ProteinArena design track (870 prompts, ten candidates each):
+On the ProteinArena design track (870 prompts, ten candidates each; validity over all candidates, pLDDT,
+InterPro recovery and novelty over the candidates that pass validity):
 
-| Configuration | InterPro recovery | pLDDT | Rep5 | Novelty-Hard |
-|---|---:|---:|---:|---:|
-| ProtScribe+Filter | **78.11%** | 77.69 | 0.56 | 29.29 |
-| ProtScribe-CPT | 69.66% | **78.35** | 0.46 | 27.67 |
-| ProtScribe-SoT† | 75.31% | 74.16 | 8.88 | **39.74** |
+**Without structure**
+
+| Configuration | Params | SR / Valid ↑ | pLDDT ↑ | IPR ↑ | Novelty-Hard (Seq) ↑ |
+|---|---:|---:|---:|---:|---:|
+| CPT + rules | 9B | 100.00 | 76.80 | 73.10 | 30.70 |
+| SFT + rules | 9B | 100.00 | 77.69 | **78.11** | 29.29 |
+| CPT + RL | 9B | 93.07 | **78.35** | 69.66 | 27.67 |
+| SFT + RL (74k) | 9B | 99.89 | 71.19 | 68.09 | 34.01 |
+| SFT + RL stage 2 (161k) | 9B | 95.30 | 75.04 | 72.55 | 26.58 |
+
+**With structure (wiki rendering + DPLM2 codes)†**
+
+| Configuration | Params | SR / Valid ↑ | pLDDT ↑ | IPR ↑ | Novelty-Hard (Seq) ↑ |
+|---|---:|---:|---:|---:|---:|
+| SFT | 9B | 82.72 | 73.09 | 67.19 | **46.56** |
+| SFT + RL (161k) | 9B | 97.01 | 74.16 | 75.31 | 41.12 |
+
+Rows marked `rules` are evaluated with the output-validity filter applied (`+Filter` in the report), which is
+why their valid-sequence rate reads 100.00. `CPT + RL` is the RL run initialised from the
+continued-pretraining checkpoint rather than from SFT.
 
 ProTrek validation reward rises from **14.92** after supervised fine-tuning to **23.74** after
 retrieval-conditioned RL and **29.18** after compositional RL. Among the thirteen systems above 40 on
 Novelty-Hard, ProtScribe-SoT is the only one that holds both pLDDT and InterPro recovery above 70.
 
-† SoT is decoded at temperature 0.2 rather than the 0.6 used for the text-only rows.
+† The two structure rows are decoded at temperature 0.2; the text rows at 0.6.
+
 ## The design space
 
 Every configuration in the table is one point on the structure-function plane, and the three ProtScribe
@@ -130,7 +147,7 @@ ROUTE 2 · + structure (wiki rendering + DPLM2 codes) — 3 checkpoints
   ┌──────────────────────────────────────────────────────────────────────┐
   │3 RL 161k samples (same two-stage recipe)                             │
   │→ π_RL2-SoT ★ ProtScribe-SoT-RL (SFT16k-161k-v2 · step 850)           │
-  │SR 90.61 · pLDDT 74.16 · IPR 75.31 · Novelty 39.74 (T=0.2)            │
+  │SR 97.01 · pLDDT 74.16 · IPR 75.31 · Novelty 41.12 (T=0.2)            │
   └──────────────────────────────────────────────────────────────────────┘
 
 legend: ★ = released on the Hub · T = decoding temperature · 74k/161k are prompts (samples),
