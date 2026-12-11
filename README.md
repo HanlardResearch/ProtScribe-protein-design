@@ -173,7 +173,7 @@ ROUTE 2 · + structure (wiki rendering + DPLM2 codes) — 3 checkpoints
                                      ▼
   ┌──────────────────────────────────────────────────────────────────────┐
   │3 RL 161k samples (same two-stage recipe)                             │
-  │→ π_RL2-SoT ★ ProtScribe-SoT-RL (SFT16k-161k-v2 · step 850)           │
+  │→ π_RL2-SoT ★ ProtScribe-SoT-RL (SFT24k-161k-v2 · step 600)           │
   │SR 97.01 · pLDDT 74.16 · IPR 75.31 · Novelty 41.12 (T=0.2)            │
   └──────────────────────────────────────────────────────────────────────┘
 
@@ -193,7 +193,7 @@ legend: ★ = released on the Hub · T = decoding temperature · 74k/161k are pr
 | 1′ | CoT variant for keyword prompts (PDFBench) | `qa-locvar-think-1243k-v23max-full` | [ProtScribe-CoT](https://huggingface.co/Hanlard/ProtScribe-CoT) |
 | 2 | CPT 80B tokens, wiki + DPLM2 codes | `v2.3WikiDplm-1ep` | [ProtScribe-SoT-CPT](https://huggingface.co/Hanlard/ProtScribe-SoT-CPT) |
 | 2 | SFT 42M rows, structure as chain of thought | `v2.3WikiDplm-SFT-30kStep` | [ProtScribe-SoT-SFT](https://huggingface.co/Hanlard/ProtScribe-SoT-SFT) |
-| 2 | RL 161k samples | `v2.3WikiDplm-SFT16k-161k-v2-850step` | [ProtScribe-SoT-RL](https://huggingface.co/Hanlard/ProtScribe-SoT-RL) |
+| 2 | RL 161k samples | `v2.3WikiDplm-SFT24k-161k-v2-600step` | [ProtScribe-SoT-RL](https://huggingface.co/Hanlard/ProtScribe-SoT-RL) |
 
 Route 2 keeps the Qwen3.5 vocabulary of 248,044 tokens and adds **8,192 DPLM2 structure codes**
 (`<dplm2_0000>`…`<dplm2_8191>`), so the model writes a structural plan before the sequence:
