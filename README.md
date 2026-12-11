@@ -32,15 +32,114 @@ On the ProteinArena design track (870 prompts, ten candidates each):
 |---|---:|---:|---:|---:|
 | ProtScribe+Filter | **78.11%** | 77.69 | 0.56 | 29.29 |
 | ProtScribe-CPT | 69.66% | **78.35** | 0.46 | 27.67 |
-| ProtScribe-SoT | 72.12% | 73.15 | 8.19 | **47.20** |
+| ProtScribe-SoT† | 75.31% | 74.16 | 8.88 | **39.74** |
 
 ProTrek validation reward rises from **14.92** after supervised fine-tuning to **23.74** after
 retrieval-conditioned RL and **29.18** after compositional RL. Among the thirteen systems above 40 on
 Novelty-Hard, ProtScribe-SoT is the only one that holds both pLDDT and InterPro recovery above 70.
 
+† SoT is decoded at temperature 0.2 rather than the 0.6 used for the text-only rows.
+
+## Two training routes
+
+ProtScribe is trained along two routes that share the same 92.71M TrEMBL representatives. They differ in one
+thing only: whether the rendered corpus carries DPLM2 structure codes.
+
+```text
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │source: TrEMBL 149M → QC → 141M → MMseqs2 (90% id / 90% cov)          │
+  │→ 92.71M representatives (55.5% with an InterPro annotation)          │
+  │                                                                      │
+  │both routes use the SAME representatives; they differ only in whether │
+  │the rendered corpus carries DPLM2 structure codes                     │
+  └──────────────────────────────────────────────────────────────────────┘
+
+ROUTE 1 · text only — 4 released checkpoints
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │1 CPT ~60B tokens (plain text)                                        │
+  │→ π_CPT ★ ProtScribe-CPT                                              │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  continued pretraining
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │2 SFT 388M rows (description ⇄ sequence)                              │
+  │lr 5e-5 · bs 64 · pack 16k                                            │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  supervised fine-tuning
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │3 Best@10 SFT (sample 10, keep top ProTrek)                           │
+  │→ π_SFT ★ ProtScribe-SFT (top1sft · step 950)                         │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  verifier-filtered SFT
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │4 RL stage 1 74k samples (retrieval prompts)                          │
+  │weakest 30% knowledge points · ProTrek reward · Best@N                │
+  │→ π_RL1 ★ ProtScribe-RL-Stage1 (70k · step 1450)                      │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  RL
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │5 RL stage 2 161k samples (compositional prompts)                     │
+  │failure knowledge points recombined into new prompts                  │
+  │→ π_RL2 ★ ProtScribe-RL-Stage2 (step 3300)                            │
+  │ProTrek validation reward 29.18                                       │
+  └──────────────────────────────────────────────────────────────────────┘
+
+ROUTE 2 · + structure (wiki rendering + DPLM2 codes) — 3 checkpoints
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │1 CPT 80B tokens (function + sequence + structure codes)              │
+  │→ π_CPT-SoT ★ ProtScribe-SoT-CPT (v2.3WikiDplm-1ep)                   │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  structure-aware CPT
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │2 SFT 42M rows (structure trace as chain of thought)                  │
+  │<protein_structure>(c_t,a_t)…</protein_structure>                     │
+  │then <protein>a_1…a_L</protein>                                       │
+  │→ π_SFT-SoT ★ ProtScribe-SoT-SFT (SFT-30kStep)                        │
+  └──────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │  supervised fine-tuning
+                                     ▼
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │3 RL 161k samples (same two-stage recipe)                             │
+  │→ π_RL2-SoT ★ ProtScribe-SoT-RL (SFT16k-161k-v2 · step 850)           │
+  │SR 90.61 · pLDDT 74.16 · IPR 75.31 · Novelty 39.74 (T=0.2)            │
+  └──────────────────────────────────────────────────────────────────────┘
+
+legend: ★ = released on the Hub · T = decoding temperature · 74k/161k are prompts (samples),
+        corresponding to optimiser steps 1,450 / 3,300
+```
+
+| Route | Stage | Checkpoint | Hub |
+|---|---|---|---|
+| 1 | CPT (~60B tokens, text) | `v2.3max-clean-ep1` | [ProtScribe-CPT](https://huggingface.co/Hanlard/ProtScribe-CPT) |
+| 1 | SFT 388M rows | `top1sft_sft5e5_rl1e5-step950` | [ProtScribe-SFT](https://huggingface.co/Hanlard/ProtScribe-SFT) |
+| 1 | Best@10 SFT | (same checkpoint as above) | — |
+| 1 | RL stage 1, 74k samples | `Stage1-RL70k-step1450` | [ProtScribe-RL-Stage1](https://huggingface.co/Hanlard/ProtScribe-RL-Stage1) |
+| 1 | RL stage 2, 161k samples | `Stage2+161kRL-step3300` | [ProtScribe-RL-Stage2](https://huggingface.co/Hanlard/ProtScribe-RL-Stage2) |
+| 1′ | CoT variant for keyword prompts (PDFBench) | `qa-locvar-think-1243k-v23max-full` | [ProtScribe-CoT](https://huggingface.co/Hanlard/ProtScribe-CoT) |
+| 2 | CPT 80B tokens, wiki + DPLM2 codes | `v2.3WikiDplm-1ep` | [ProtScribe-SoT-CPT](https://huggingface.co/Hanlard/ProtScribe-SoT-CPT) |
+| 2 | SFT 42M rows, structure as chain of thought | `v2.3WikiDplm-SFT-30kStep` | [ProtScribe-SoT-SFT](https://huggingface.co/Hanlard/ProtScribe-SoT-SFT) |
+| 2 | RL 161k samples | `v2.3WikiDplm-SFT16k-161k-v2-850step` | [ProtScribe-SoT-RL](https://huggingface.co/Hanlard/ProtScribe-SoT-RL) |
+
+Route 2 keeps the Qwen3.5 vocabulary of 248,044 tokens and adds **8,192 DPLM2 structure codes**
+(`<dplm2_0000>`…`<dplm2_8191>`), so the model writes a structural plan before the sequence:
+`<protein_structure>(c_t, a_t)…</protein_structure>` then `<protein>a_1…a_L</protein>`. The codes are
+sampled by the model at inference, not supplied by the tokenizer.
+
 ## Links
 
 - **Model weights and data cards** — [Hugging Face collection](https://huggingface.co/collections/Hanlard/protscribe-9b-protein-design)
+  - route 1: `ProtScribe-CPT` · `ProtScribe-SFT` · `ProtScribe-RL-Stage1` · `ProtScribe-RL-Stage2` (plus `ProtScribe-CoT`)
+  - route 2 (Structure of Thought): `ProtScribe-SoT-CPT` · `ProtScribe-SoT-SFT` · `ProtScribe-SoT-RL`
 - **Training curves (public)** — [SwanLab: ProtScribe-2Stage-RL-Public](https://swanlab.cn/@Hanlard_ZH_PCL/ProtScribe-2Stage-RL-Public/v1/392wng/runs)
   - `ProtScribe-RL-Stage1` — retrieval-conditioned RL, 74k samples
   - `ProtScribe-RL-Stage2` — compositional RL, 161k additional samples
