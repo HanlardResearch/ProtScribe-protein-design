@@ -108,7 +108,7 @@ r2 = [
             "★ ProtScribe-SoT-SFT (SFT-30kStep)", False),
     (0.314, "3  RL · 161k samples (same two-stage recipe)\n"
             "→ π_RL2-SoT     ★ ProtScribe-SoT-RL (step 850)\n"
-            "SR 90.61 · pLDDT 74.16 · IPR 75.31 · novelty 39.74 (T=0.2)", False),
+            "SR 97.01 · pLDDT 74.16 · IPR 75.31 · novelty 41.12 (T=0.2)", False),
 ]
 for y, text, bold in r2:
     box(RX, y, BW, BH, text, C2, E2, bold=bold)
