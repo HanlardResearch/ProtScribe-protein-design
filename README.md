@@ -72,15 +72,28 @@ Novelty-Hard, ProtScribe-SoT is the only one that holds both pLDDT and InterPro 
 
 ## The design space
 
-Every configuration in the table is one point on the structure-function plane, and the three ProtScribe
-rows sit in the high-pLDDT, high-recovery corner:
+Every configuration in the table is one point on the structure-function plane, and the ProtScribe rows sit in
+the high-pLDDT, high-recovery corner:
 
 ![Mean ESMFold pLDDT against InterPro recovery](figures/fig5_pareto.png)
 
-<sub>Mean ESMFold pLDDT against InterPro recovery for the 23 configurations of the main table. Marker area
-scales with the reported valid-sequence rate; dashed guides mark pLDDT = 65 and InterPro recovery = 60%, and
-the shaded band covers pLDDT >= 65. ProtScribe+Filter has the highest reported recovery (78.11%) and Pinal
-the highest reported pLDDT (80.33). Reproduced from the report, Fig. 5.</sub>
+<sub>Mean ESMFold pLDDT against InterPro recovery for the 21 text-only configurations; the structure-of-thought
+row is omitted here and appears in the radar below. Marker area scales with the reported valid-sequence rate;
+dashed guides mark pLDDT = 65 and InterPro recovery = 60%, and the shaded band covers pLDDT >= 65.
+ProtScribe+Filter has the highest reported recovery (78.11%) and Pinal the highest reported pLDDT (80.33).
+Reproduced from the report, Fig. 5.</sub>
+
+Five profiles side by side, with model size on the fifth axis - this is where structure-of-thought separates
+from the text-only configurations:
+
+![Five design profiles with model size](figures/fig6_radar_size.png)
+
+<sub>ProtScribe+Filter and ProtScribe-SoT against AMix2-dLLM, BioMatrix and Trion-1 (BDLM). The axes are
+valid-sequence rate (50-100), mean pLDDT (40-80), InterPro recovery (25-80), Novelty-Hard (0-45) and parameter
+count (0-10B), each on its own scale; the right panel lists the underlying values. Both ProtScribe
+configurations are 9B and each reference is 4B. ProtScribe-SoT has the highest Novelty-Hard of the five (41.12
+against 29.29 for ProtScribe+Filter and 39.29 for Trion-1 (BDLM)) while holding pLDDT 74.16 and recovery
+75.31%; ProtScribe+Filter has the highest pLDDT and recovery. Reproduced from the report, Fig. 6.</sub>
 
 
 ## Two training routes
@@ -227,7 +240,7 @@ figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
 | `README.md` | this file |
 | `report/` | the technical report (PDF) and its LaTeX sources |
 | `assets/` | link logos used in the header (Hugging Face, SwanLab, GitHub, bioRxiv) |
-| `figures/` | release figures (PNG: milestone ladder, structure-function plane, reward trajectory, two-route diagram) and the script that regenerates the diagram |
+| `figures/` | release figures (PNG: milestone ladder, structure-function plane, five-profile radar, reward trajectory, two-route diagram) and the script that regenerates the diagram |
 | `configs/` | training and evaluation configurations reported in the paper |
 | `eval/` | evaluation entry points for the ProteinArena design track |
 
