@@ -12,7 +12,7 @@
   <a href="https://github.com/HanlardResearch/ProtScribe-protein-design">
     <img src="assets/github_logo.png" alt="GitHub" height="18"><b>&nbsp;ProtScribe project</b></a>
   &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
-  <a href="https://www.biorxiv.org/content/10.64898/2026.12.01.770703v5">
+  <a href="https://www.biorxiv.org/content/10.64898/2026.12.01.770703v6">
     <img src="assets/biorxiv_logo.png" alt="bioRxiv" height="18"><b>&nbsp;bioRxiv 2026.12.01.770703</b></a>
 </p>
 
