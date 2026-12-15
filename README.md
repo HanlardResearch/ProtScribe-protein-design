@@ -3,6 +3,9 @@
 **Large-Scale Synthetic Supervision and Failure-Guided Reinforcement Learning**
 
 <p align="center">
+  <a href="https://protscribe-bio.github.io/ProtScribe/">
+    <img src="assets/protscribe_icon.svg" alt="Project page" height="18"><b>&nbsp;Project page</b></a>
+  &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
   <a href="https://huggingface.co/collections/Hanlard/protscribe-9b-protein-design">
     <img src="assets/hf_logo.png" alt="Hugging Face" height="18"><b>&nbsp;ProtScribe-9B</b></a>
   &nbsp;&nbsp;<span>&#124;</span>&nbsp;&nbsp;
@@ -225,6 +228,7 @@ figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
 
 ## Links
 
+- **Project page** — <https://protscribe-bio.github.io/ProtScribe/>
 - **Preprint** — [bioRxiv 2026.12.01.770703 (v5)](https://www.biorxiv.org/content/10.64898/2026.12.01.770703v5), CC-BY 4.0
 - **Model weights and data cards** — [Hugging Face collection](https://huggingface.co/collections/Hanlard/protscribe-9b-protein-design)
   - route 1: `ProtScribe-CPT` · `ProtScribe-SFT` · `ProtScribe-RL-Stage1` · `ProtScribe-RL-Stage2` (plus `ProtScribe-CoT`)
@@ -239,7 +243,7 @@ figure does not separate the two. Reproduced from the report, Fig. 7.</sub>
 |---|---|
 | `README.md` | this file |
 | `report/` | the technical report (PDF) and its LaTeX sources |
-| `assets/` | link logos used in the header (Hugging Face, SwanLab, GitHub, bioRxiv) |
+| `assets/` | link logos used in the header (project page, Hugging Face, SwanLab, GitHub, bioRxiv) |
 | `figures/` | release figures (PNG: milestone ladder, structure-function plane, five-profile radar, reward trajectory, two-route diagram) and the script that regenerates the diagram |
 | `configs/` | training and evaluation configurations reported in the paper |
 | `eval/` | evaluation entry points for the ProteinArena design track |
